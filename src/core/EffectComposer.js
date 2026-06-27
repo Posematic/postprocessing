@@ -18,6 +18,25 @@ import { Pass } from "../passes/Pass.js";
 import { Timer } from "./Timer.js"; // TODO Replace with Timer from three, requires r179.
 import { isExpoOrReactNative } from "../utils/isExpoOrReactNative.js";
 
+function probePassGlError(renderer, pass) {
+
+	if(!isExpoOrReactNative() || process.env.EXPO_PUBLIC_PP_DEBUG_GL !== "1") {
+
+		return;
+
+	}
+
+	const ctx = renderer.getContext();
+	const code = ctx.getError();
+
+	if(code !== ctx.NO_ERROR) {
+
+		console.warn(`[postprocessing:gl] after ${pass.name}: GL error ${code}`);
+
+	}
+
+}
+
 function sanitizeComposerOptions(renderer, {
 	depthBuffer = true,
 	multisampling = 0,
@@ -724,6 +743,7 @@ export class EffectComposer {
 			outputBuffer.depthTexture = null;
 
 			pass.render(renderer, inputBuffer, outputBuffer, deltaTime, stencilTest);
+			probePassGlError(renderer, pass);
 
 			if(pass.needsDepthBlit) {
 
