@@ -2,6 +2,7 @@ import {
 	DepthStencilFormat,
 	DepthTexture,
 	FloatType,
+	HalfFloatType,
 	LinearFilter,
 	SRGBColorSpace,
 	UnsignedByteType,
@@ -15,6 +16,52 @@ import { CopyPass } from "../passes/CopyPass.js";
 import { MaskPass } from "../passes/MaskPass.js";
 import { Pass } from "../passes/Pass.js";
 import { Timer } from "./Timer.js"; // TODO Replace with Timer from three, requires r179.
+
+function isExpoOrReactNative() {
+
+	return (typeof document === "undefined") ||
+		(typeof navigator !== "undefined" && navigator.product === "ReactNative");
+
+}
+
+function sanitizeComposerOptions(renderer, {
+	depthBuffer = true,
+	multisampling = 0,
+	frameBufferType
+} = {}) {
+
+	if(renderer === null || !isExpoOrReactNative()) {
+
+		return { depthBuffer, multisampling, frameBufferType };
+
+	}
+
+	const ctx = renderer.getContext();
+	let depth = depthBuffer;
+	let ms = multisampling;
+	let type = frameBufferType;
+
+	if(ms > 0) {
+
+		ms = 0;
+
+	}
+
+	if(type === HalfFloatType && !ctx.getExtension("EXT_color_buffer_half_float")) {
+
+		type = UnsignedByteType;
+
+	}
+
+	if(depth && !ctx.getExtension("WEBGL_depth_texture") && !(ctx instanceof WebGL2RenderingContext)) {
+
+		depth = false;
+
+	}
+
+	return { depthBuffer: depth, multisampling: ms, frameBufferType: type };
+
+}
 
 /**
  * The EffectComposer may be used in place of a normal WebGLRenderer.
@@ -47,6 +94,16 @@ export class EffectComposer {
 		multisampling = 0,
 		frameBufferType
 	} = {}) {
+
+		const safeOptions = sanitizeComposerOptions(renderer, {
+			depthBuffer,
+			multisampling,
+			frameBufferType
+		});
+
+		depthBuffer = safeOptions.depthBuffer;
+		multisampling = safeOptions.multisampling;
+		frameBufferType = safeOptions.frameBufferType;
 
 		/**
 		 * The renderer.
@@ -233,13 +290,14 @@ export class EffectComposer {
 				this.inputBuffer.texture.colorSpace = SRGBColorSpace;
 				this.outputBuffer.texture.colorSpace = SRGBColorSpace;
 
-				this.inputBuffer.dispose();
-				this.outputBuffer.dispose();
-
 			}
 
 			renderer.autoClear = false;
-			this.setSize(size.width, size.height);
+			const drawingBufferSize = renderer.getDrawingBufferSize(new Vector2());
+			this.setSize(
+				drawingBufferSize.width || size.width,
+				drawingBufferSize.height || size.height
+			);
 
 			for(const pass of this.passes) {
 
