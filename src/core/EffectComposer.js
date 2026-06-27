@@ -299,6 +299,13 @@ export class EffectComposer {
 			patchExpoGlUniformUpload(renderer.getContext());
 			patchExpoGlDrawBuffers(renderer);
 
+			if(isExpoOrReactNative() && renderer.debug) {
+
+				// Expo GL may return null from getProgramInfoLog; Three's trim() then throws.
+				renderer.debug.checkShaderErrors = false;
+
+			}
+
 			const size = renderer.getSize(new Vector2());
 			const alpha = renderer.getContext().getContextAttributes().alpha;
 			const frameBufferType = this.inputBuffer.texture.type;
