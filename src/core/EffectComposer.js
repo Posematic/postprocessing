@@ -18,6 +18,7 @@ import { Pass } from "../passes/Pass.js";
 import { Timer } from "./Timer.js"; // TODO Replace with Timer from three, requires r179.
 import { isExpoOrReactNative } from "../utils/isExpoOrReactNative.js";
 import { patchExpoGlUniformUpload } from "../utils/patchExpoGlUniformUpload.js";
+import { patchExpoGlDrawBuffers } from "../utils/patchExpoGlDrawBuffers.js";
 
 function probePassGlError(renderer, pass) {
 
@@ -296,6 +297,7 @@ export class EffectComposer {
 		if(renderer !== null) {
 
 			patchExpoGlUniformUpload(renderer.getContext());
+			patchExpoGlDrawBuffers(renderer);
 
 			const size = renderer.getSize(new Vector2());
 			const alpha = renderer.getContext().getContextAttributes().alpha;
@@ -713,6 +715,12 @@ export class EffectComposer {
 
 		let inputBuffer = this.inputBuffer;
 		let outputBuffer = this.outputBuffer;
+
+		if(renderer === null || inputBuffer === null || outputBuffer === null) {
+
+			return;
+
+		}
 		let buffer;
 
 		let stencilTest = false;
@@ -868,12 +876,14 @@ export class EffectComposer {
 		if(this.inputBuffer !== null) {
 
 			this.inputBuffer.dispose();
+			this.inputBuffer = null;
 
 		}
 
 		if(this.outputBuffer !== null) {
 
 			this.outputBuffer.dispose();
+			this.outputBuffer = null;
 
 		}
 
