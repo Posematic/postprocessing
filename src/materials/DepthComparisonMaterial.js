@@ -20,6 +20,7 @@ export class DepthComparisonMaterial extends ShaderMaterial {
 
 		super({
 			name: "DepthComparisonMaterial",
+			glslVersion: null,
 			defines: {
 				DEPTH_PACKING: "0"
 			},
