@@ -17,6 +17,7 @@ import { MaskPass } from "../passes/MaskPass.js";
 import { Pass } from "../passes/Pass.js";
 import { Timer } from "./Timer.js"; // TODO Replace with Timer from three, requires r179.
 import { isExpoOrReactNative } from "../utils/isExpoOrReactNative.js";
+import { patchExpoGlUniformUpload } from "../utils/patchExpoGlUniformUpload.js";
 
 function probePassGlError(renderer, pass) {
 
@@ -293,6 +294,8 @@ export class EffectComposer {
 		this.renderer = renderer;
 
 		if(renderer !== null) {
+
+			patchExpoGlUniformUpload(renderer.getContext());
 
 			const size = renderer.getSize(new Vector2());
 			const alpha = renderer.getContext().getContextAttributes().alpha;

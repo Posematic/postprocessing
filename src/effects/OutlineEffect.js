@@ -2,6 +2,7 @@ import { Color, RepeatWrapping, Uniform, UnsignedByteType, WebGLRenderTarget } f
 import { Resolution } from "../core/Resolution.js";
 import { Selection } from "../core/Selection.js";
 import { BlendFunction } from "../enums/BlendFunction.js";
+import { EffectAttribute } from "../enums/EffectAttribute.js";
 import { KernelSize } from "../enums/KernelSize.js";
 import { DepthComparisonMaterial } from "../materials/DepthComparisonMaterial.js";
 import { OutlineMaterial } from "../materials/OutlineMaterial.js";
@@ -76,6 +77,8 @@ export class OutlineEffect extends Effect {
 				["patternTexture", new Uniform(null)]
 			])
 		});
+
+		this.setAttributes(this.getAttributes() | EffectAttribute.DEPTH);
 
 		// Handle alpha blending.
 		this.blendMode.addEventListener("change", (event) => {
