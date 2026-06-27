@@ -293,11 +293,7 @@ export class EffectComposer {
 			}
 
 			renderer.autoClear = false;
-			const drawingBufferSize = renderer.getDrawingBufferSize(new Vector2());
-			this.setSize(
-				drawingBufferSize.width || size.width,
-				drawingBufferSize.height || size.height
-			);
+			this.setSize(size.width, size.height);
 
 			for(const pass of this.passes) {
 
