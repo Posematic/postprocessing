@@ -1,7 +1,23 @@
-/** True when running under React Native / Expo (no DOM, or navigator.product). */
 export function isExpoOrReactNative() {
 
-	return (typeof document === "undefined") ||
-		(typeof navigator !== "undefined" && navigator.product === "ReactNative");
+	if(typeof navigator !== "undefined" && navigator.product === "ReactNative") {
+
+		return true;
+
+	}
+
+	if(typeof global !== "undefined") {
+
+		const g = global;
+
+		if(g.nativeCallSyncHook || g.__expo || g.expo) {
+
+			return true;
+
+		}
+
+	}
+
+	return false;
 
 }

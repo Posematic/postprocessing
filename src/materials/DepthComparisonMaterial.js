@@ -3,23 +3,17 @@ import {
 	PerspectiveCamera,
 	RawShaderMaterial,
 	RGBADepthPacking,
-	ShaderMaterial,
 	Uniform,
 } from "three";
 
 import expoFragmentShader from "./glsl/depth-comparison-expo.frag";
 import expoVertexShader from "./glsl/depth-comparison-expo.vert";
-import fragmentShader from "./glsl/depth-comparison.frag";
-import vertexShader from "./glsl/depth-comparison.vert";
-import { isExpoOrReactNative } from "../utils/isExpoOrReactNative.js";
-
-const MaterialBase = isExpoOrReactNative() ? RawShaderMaterial : ShaderMaterial;
 
 /**
- * A depth comparison shader material.
+ * A depth comparison shader material (RawShaderMaterial for Expo GL / WebGL2 compat).
  */
 
-export class DepthComparisonMaterial extends MaterialBase {
+export class DepthComparisonMaterial extends RawShaderMaterial {
 
 	/**
 	 * Constructs a new depth comparison material.
@@ -30,11 +24,8 @@ export class DepthComparisonMaterial extends MaterialBase {
 
 	constructor(depthTexture = null, camera) {
 
-		const expo = isExpoOrReactNative();
-
 		super({
 			name: "DepthComparisonMaterial",
-			...(expo ? {} : { glslVersion: null }),
 			defines: {
 				DEPTH_PACKING: "0",
 			},
@@ -47,8 +38,8 @@ export class DepthComparisonMaterial extends MaterialBase {
 			toneMapped: false,
 			depthWrite: false,
 			depthTest: false,
-			fragmentShader: expo ? expoFragmentShader : fragmentShader,
-			vertexShader: expo ? expoVertexShader : vertexShader,
+			fragmentShader: expoFragmentShader,
+			vertexShader: expoVertexShader,
 		});
 
 		this.depthBuffer = depthTexture;
@@ -57,23 +48,11 @@ export class DepthComparisonMaterial extends MaterialBase {
 
 	}
 
-	/**
-	 * The depth buffer.
-	 *
-	 * @type {Texture}
-	 */
-
 	set depthBuffer(value) {
 
 		this.uniforms.depthBuffer.value = value;
 
 	}
-
-	/**
-	 * The depth packing strategy.
-	 *
-	 * @type {DepthPackingStrategies}
-	 */
 
 	set depthPacking(value) {
 
@@ -82,14 +61,6 @@ export class DepthComparisonMaterial extends MaterialBase {
 
 	}
 
-	/**
-	 * Sets the depth buffer.
-	 *
-	 * @deprecated Use depthBuffer and depthPacking instead.
-	 * @param {Texture} buffer - The depth texture.
-	 * @param {DepthPackingStrategies} [depthPacking=RGBADepthPacking] - The depth packing strategy.
-	 */
-
 	setDepthBuffer(buffer, depthPacking = RGBADepthPacking) {
 
 		this.depthBuffer = buffer;
@@ -97,24 +68,11 @@ export class DepthComparisonMaterial extends MaterialBase {
 
 	}
 
-	/**
-	 * Copies the settings of the given camera.
-	 *
-	 * @deprecated Use copyCameraSettings instead.
-	 * @param {Camera} camera - A camera.
-	 */
-
 	adoptCameraSettings(camera) {
 
 		this.copyCameraSettings(camera);
 
 	}
-
-	/**
-	 * Copies the settings of the given camera.
-	 *
-	 * @param {Camera} camera - A camera.
-	 */
 
 	copyCameraSettings(camera) {
 
