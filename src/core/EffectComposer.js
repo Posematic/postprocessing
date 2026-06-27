@@ -16,13 +16,7 @@ import { CopyPass } from "../passes/CopyPass.js";
 import { MaskPass } from "../passes/MaskPass.js";
 import { Pass } from "../passes/Pass.js";
 import { Timer } from "./Timer.js"; // TODO Replace with Timer from three, requires r179.
-
-function isExpoOrReactNative() {
-
-	return (typeof document === "undefined") ||
-		(typeof navigator !== "undefined" && navigator.product === "ReactNative");
-
-}
+import { isExpoOrReactNative } from "../utils/isExpoOrReactNative.js";
 
 function sanitizeComposerOptions(renderer, {
 	depthBuffer = true,
@@ -717,7 +711,16 @@ export class EffectComposer {
 			}
 
 			// Setup the depth texture (RenderPass renders into the inputBuffer).
-			inputBuffer.depthTexture = this.depthTexture;
+			if(this.depthTexture !== null && inputBuffer.depthBuffer) {
+
+				inputBuffer.depthTexture = this.depthTexture;
+
+			} else if(inputBuffer.depthTexture !== null) {
+
+				inputBuffer.depthTexture = null;
+
+			}
+
 			outputBuffer.depthTexture = null;
 
 			pass.render(renderer, inputBuffer, outputBuffer, deltaTime, stencilTest);

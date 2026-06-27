@@ -1,13 +1,25 @@
-import { NoBlending, PerspectiveCamera, RGBADepthPacking, ShaderMaterial, Uniform } from "three";
+import {
+	NoBlending,
+	PerspectiveCamera,
+	RawShaderMaterial,
+	RGBADepthPacking,
+	ShaderMaterial,
+	Uniform,
+} from "three";
 
+import expoFragmentShader from "./glsl/depth-comparison-expo.frag";
+import expoVertexShader from "./glsl/depth-comparison-expo.vert";
 import fragmentShader from "./glsl/depth-comparison.frag";
 import vertexShader from "./glsl/depth-comparison.vert";
+import { isExpoOrReactNative } from "../utils/isExpoOrReactNative.js";
+
+const MaterialBase = isExpoOrReactNative() ? RawShaderMaterial : ShaderMaterial;
 
 /**
  * A depth comparison shader material.
  */
 
-export class DepthComparisonMaterial extends ShaderMaterial {
+export class DepthComparisonMaterial extends MaterialBase {
 
 	/**
 	 * Constructs a new depth comparison material.
@@ -18,23 +30,25 @@ export class DepthComparisonMaterial extends ShaderMaterial {
 
 	constructor(depthTexture = null, camera) {
 
+		const expo = isExpoOrReactNative();
+
 		super({
 			name: "DepthComparisonMaterial",
-			glslVersion: null,
+			...(expo ? {} : { glslVersion: null }),
 			defines: {
-				DEPTH_PACKING: "0"
+				DEPTH_PACKING: "0",
 			},
 			uniforms: {
 				depthBuffer: new Uniform(null),
 				cameraNear: new Uniform(0.3),
-				cameraFar: new Uniform(1000)
+				cameraFar: new Uniform(1000),
 			},
 			blending: NoBlending,
 			toneMapped: false,
 			depthWrite: false,
 			depthTest: false,
-			fragmentShader,
-			vertexShader
+			fragmentShader: expo ? expoFragmentShader : fragmentShader,
+			vertexShader: expo ? expoVertexShader : vertexShader,
 		});
 
 		this.depthBuffer = depthTexture;
